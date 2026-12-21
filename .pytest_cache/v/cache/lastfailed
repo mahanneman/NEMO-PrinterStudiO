@@ -1,0 +1,4 @@
+{
+  "tests/test_slicer.py::test_run_slice_success_with_fake_orca": true,
+  "tests/test_slicer.py::test_run_slice_reports_orca_errors": true
+}
