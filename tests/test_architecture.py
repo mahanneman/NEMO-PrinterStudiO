@@ -4,7 +4,7 @@ from pathlib import Path
 
 SRC = Path(__file__).resolve().parents[1] / "src" / "studio"
 def py(): return [p for p in SRC.rglob("*.py")]
-def text(p): return re.sub(r"#.*|\"\"\"[\s\S]*?\"\"\"", "", p.read_text())  # strip comments/docstrings
+def text(p): return re.sub(r"#.*|\"\"\"[\s\S]*?\"\"\"", "", p.read_text(encoding="utf-8"))  # strip comments/docstrings
 
 def test_inch_factor_defined_once():
     offenders = [p.name for p in py() if "25.4" in text(p) and p.name != "constants.py"]
@@ -22,7 +22,7 @@ def test_gcode_word_parsing_only_in_model():
 
 def test_gui_and_serial_imports_are_confined():
     for p in py():
-        src = p.read_text()
+        src = p.read_text(encoding="utf-8")
         in_gui = "gui" in p.relative_to(SRC).parts
         if not in_gui:   # (the __main__ entry point is the one allowed bridge into gui)
             # Qt is confined to studio/gui; engineering packages stay GUI-free and headless-testable
