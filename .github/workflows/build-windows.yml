@@ -1,0 +1,27 @@
+name: Build Windows app
+on:
+  push: { branches: [main, master], tags: ['v*'] }
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - run: python -m pip install --upgrade pip && python -m pip install -r requirements-dev.txt
+      - name: Tests
+        env: { PYTHONPATH: src, QT_QPA_PLATFORM: offscreen }
+        run: python -m pytest -q
+      - name: Build executable
+        run: python -m PyInstaller --noconfirm --clean --windowed --name UnifiedPrinterStudio --paths src --collect-submodules studio packaging\launcher.py
+      - name: Smoke-test the built exe
+        env: { QT_QPA_PLATFORM: offscreen }
+        shell: pwsh
+        run: |
+          $p = Start-Process -FilePath dist\UnifiedPrinterStudio\UnifiedPrinterStudio.exe -ArgumentList '--selftest' -Wait -PassThru
+          if ($p.ExitCode -ne 0) { throw "exe self-test failed with exit code $($p.ExitCode)" }
+      - run: Compress-Archive -Path dist\UnifiedPrinterStudio -DestinationPath UnifiedPrinterStudio-windows.zip
+        shell: pwsh
+      - uses: actions/upload-artifact@v4
+        with: { name: UnifiedPrinterStudio-windows, path: UnifiedPrinterStudio-windows.zip }
